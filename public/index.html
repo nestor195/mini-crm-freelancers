@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini CRM para freelancers</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<section id="login-view" class="login hidden">
+  <form id="login-form" class="card login-card">
+    <h1>Mini CRM</h1>
+    <p class="muted">Proyecto personal de demostración</p>
+    <label>Email <input name="email" type="email" value="demo@demo.local" required></label>
+    <label>Contraseña <input name="password" type="password" value="demo1234" required></label>
+    <p id="login-error" class="error"></p>
+    <button class="btn primary" type="submit">Entrar</button>
+    <p class="hint">Datos y usuario ficticios de la demo.</p>
+  </form>
+</section>
+
+<div id="app-view" class="hidden">
+  <header class="topbar">
+    <strong>Mini CRM</strong>
+    <nav id="tabs">
+      <button data-tab="panel" class="active">Panel</button>
+      <button data-tab="clientes">Clientes</button>
+      <button data-tab="presupuestos">Presupuestos</button>
+    </nav>
+    <span class="grow"></span>
+    <span id="user-name" class="muted"></span>
+    <button id="logout" class="btn small">Salir</button>
+  </header>
+
+  <main>
+    <section id="tab-panel">
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="card"><h2>Presupuestos aceptados por mes</h2><div id="chart-monthly" class="bars"></div></div>
+        <div class="card"><h2>Mejores clientes (aceptado)</h2><div id="top-clients"></div></div>
+      </div>
+    </section>
+
+    <section id="tab-clientes" class="hidden">
+      <div class="toolbar">
+        <input id="client-search" type="search" placeholder="Buscar por nombre, empresa o email">
+        <button id="new-client" class="btn primary">Nuevo cliente</button>
+      </div>
+      <div class="card table-wrap"><table id="clients-table"></table></div>
+    </section>
+
+    <section id="tab-presupuestos" class="hidden">
+      <div class="toolbar">
+        <select id="quote-filter">
+          <option value="">Todos los estados</option>
+          <option value="borrador">Borrador</option>
+          <option value="enviado">Enviado</option>
+          <option value="aceptado">Aceptado</option>
+          <option value="rechazado">Rechazado</option>
+        </select>
+        <button id="new-quote" class="btn primary">Nuevo presupuesto</button>
+      </div>
+      <div class="card table-wrap"><table id="quotes-table"></table></div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="dlg-form"></form></dialog>
+<div id="toast" class="toast hidden"></div>
+<script src="/app.js"></script>
+</body>
+</html>
