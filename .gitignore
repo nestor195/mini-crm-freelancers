@@ -1,0 +1,11 @@
+# Config local (copiar config.example.php a config.php)
+config.php
+
+# Base de datos local (modo demo SQLite)
+data/*.sqlite
+data/*.sqlite-journal
+
+# Dependencias / SO
+vendor/
+.DS_Store
+Thumbs.db
