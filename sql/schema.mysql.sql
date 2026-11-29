@@ -1,0 +1,36 @@
+CREATE DATABASE IF NOT EXISTS minicrm CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE minicrm;
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  name VARCHAR(120) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL
+) ENGINE=InnoDB;
+CREATE TABLE clients (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  company VARCHAR(120) NOT NULL DEFAULT '',
+  email VARCHAR(190) NOT NULL DEFAULT '',
+  phone VARCHAR(60) NOT NULL DEFAULT '',
+  notes TEXT NOT NULL,
+  created_at DATE NOT NULL
+) ENGINE=InnoDB;
+CREATE TABLE quotes (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  client_id INT NOT NULL,
+  number VARCHAR(30) NOT NULL UNIQUE,
+  title VARCHAR(190) NOT NULL,
+  status ENUM('borrador','enviado','aceptado','rechazado') NOT NULL DEFAULT 'borrador',
+  issued_on DATE NOT NULL,
+  valid_until DATE NOT NULL,
+  decided_on DATE NULL,
+  FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE quote_items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  quote_id INT NOT NULL,
+  description VARCHAR(255) NOT NULL,
+  qty DECIMAL(10,2) NOT NULL,
+  unit_price DECIMAL(12,2) NOT NULL,
+  FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
