@@ -87,3 +87,14 @@ dialog::backdrop { background: rgb(17 24 39 / .45); }
 .toast.err { background: var(--bad); }
 td.num, td:first-child, td.actions { white-space: nowrap; }
 td .badge { white-space: nowrap; }
+
+/* Aviso de demo (solo en la versión publicada) */
+.demo-bar {
+    background: #fff8e1;
+    border-bottom: 1px solid #efe0b0;
+    color: #5f4b16;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    padding: 8px 14px;
+    text-align: center;
+}

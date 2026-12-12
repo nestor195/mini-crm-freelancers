@@ -6,21 +6,30 @@
 
 declare(strict_types=1);
 
-$config = file_exists(__DIR__ . '/../config.php')
-    ? require __DIR__ . '/../config.php'
-    : require __DIR__ . '/../config.example.php';
+// En el servidor embebido (php -S) el docroot es public/ y src/ vive un nivel
+// arriba. En hosting compartido no se puede escribir fuera de htdocs, así que
+// todo queda plano en el mismo directorio: se detecta solo.
+$base = is_dir(__DIR__ . '/../src') ? dirname(__DIR__) : __DIR__;
+
+$config = file_exists($base . '/config.php')
+    ? require $base . '/config.php'
+    : require $base . '/config.example.php';
 
 date_default_timezone_set($config['timezone']);
 
-require __DIR__ . '/../src/Database.php';
-require __DIR__ . '/../src/helpers.php';
-require __DIR__ . '/../src/api.php';
+require $base . '/src/Database.php';
+require $base . '/src/helpers.php';
+require $base . '/src/api.php';
 
 $path   = rtrim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/') ?: '/';
 $method = $_SERVER['REQUEST_METHOD'];
 
 if (!str_starts_with($path, '/api') && $path !== '/' && file_exists(__DIR__ . $path)) {
-    return false;
+    // Solo el servidor embebido sirve estáticos así; con Apache el .htaccess
+    // deja pasar los archivos reales sin llegar hasta acá.
+    if (PHP_SAPI === 'cli-server') {
+        return false;
+    }
 }
 if ($path === '/') {
     header('Content-Type: text/html; charset=utf-8');
