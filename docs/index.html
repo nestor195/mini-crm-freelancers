@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini CRM para freelancers · demo</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#fff; --ink:#14181f; --muted:#5b6572; --line:#e2e6ec;
+    --accent:#1f5eff; --accent-ink:#fff; --ok:#0a7d4f; --warn:#a2620a; --bad:#b3261e; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 20px 60px}
+  header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between}
+  h1{font-size:26px;margin:0;letter-spacing:-.4px}
+  .sub{color:var(--muted);margin:6px 0 18px}
+  a{color:var(--accent)}
+  .note{background:#fff8e6;border:1px solid #f0dfae;color:#6b4c05;padding:10px 14px;border-radius:10px;font-size:13.5px;margin-bottom:20px}
+  nav.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+  nav.tabs button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:10px;font-size:14px;cursor:pointer}
+  nav.tabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:18px}
+  .card h2{font-size:16px;margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+  label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+  input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus{outline:2px solid #cfdcff;border-color:var(--accent)}
+  .btn{border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer;background:var(--accent);color:var(--accent-ink)}
+  .btn.secondary{background:#eef1f6;color:var(--ink)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .btn.danger{background:#fdeceb;color:var(--bad)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.4px}
+  .pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600}
+  .pill.borrador{background:#eef1f6;color:#4a5464}
+  .pill.enviado{background:#fff3d6;color:var(--warn)}
+  .pill.aprobado{background:#e6f6ee;color:var(--ok)}
+  .pill.rechazado{background:#fdeceb;color:var(--bad)}
+  .muted{color:var(--muted)}
+  .hide{display:none}
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+  .metric{background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .metric b{display:block;font-size:22px;letter-spacing:-.5px}
+  .metric span{color:var(--muted);font-size:12.5px}
+  .bars{margin-top:16px}
+  .bar{margin-bottom:10px}
+  .bar .lbl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+  .bar .track{height:9px;background:#eef1f6;border-radius:999px;overflow:hidden}
+  .bar .fill{height:100%;background:var(--accent)}
+  footer{margin-top:26px;color:var(--muted);font-size:13px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;background:#14181f;color:#fff;padding:11px 18px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Mini CRM para freelancers</h1>
+    <a href="https://github.com/nestor195/mini-crm-freelancers" target="_blank" rel="noopener">Ver el código</a>
+  </header>
+  <p class="sub">Clientes, presupuestos y estados, con panel de métricas.</p>
+  <div class="note">Demo de portfolio: los datos se guardan solo en este navegador. La versión con PHP, MySQL y login está en el repositorio.</div>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="panel" aria-selected="true">Panel</button>
+    <button role="tab" data-tab="clientes" aria-selected="false">Clientes</button>
+    <button role="tab" data-tab="presupuestos" aria-selected="false">Presupuestos</button>
+  </nav>
+
+  <section id="tab-panel">
+    <div class="card">
+      <h2>Resumen</h2>
+      <div class="metrics" id="metricas"></div>
+      <div class="bars" id="barras"></div>
+    </div>
+    <div class="card">
+      <h2>Últimos presupuestos</h2>
+      <div id="ultimos"></div>
+    </div>
+  </section>
+
+  <section id="tab-clientes" class="hide">
+    <div class="card">
+      <h2>Nuevo cliente</h2>
+      <div class="grid">
+        <div><label for="c-nombre">Nombre</label><input id="c-nombre" placeholder="Estudio Contable Sur"></div>
+        <div><label for="c-contacto">Contacto</label><input id="c-contacto" placeholder="Laura · 351 555 8899"></div>
+        <div><label for="c-mail">Email</label><input id="c-mail" placeholder="laura@estudio.com"></div>
+      </div>
+      <div class="row" style="margin-top:16px"><button class="btn" id="agregar-cliente">Agregar cliente</button></div>
+    </div>
+    <div class="card">
+      <h2>Clientes</h2>
+      <div id="tabla-clientes"></div>
+    </div>
+  </section>
+
+  <section id="tab-presupuestos" class="hide">
+    <div class="card">
+      <h2>Nuevo presupuesto</h2>
+      <div class="grid">
+        <div><label for="p-cliente">Cliente</label><select id="p-cliente"></select></div>
+        <div><label for="p-concepto">Concepto</label><input id="p-concepto" placeholder="Sitio web institucional"></div>
+        <div><label for="p-monto">Monto (ARS)</label><input id="p-monto" type="number" min="0" step="1000" placeholder="450000"></div>
+        <div><label for="p-estado">Estado</label>
+          <select id="p-estado">
+            <option value="borrador">Borrador</option>
+            <option value="enviado">Enviado</option>
+            <option value="aprobado">Aprobado</option>
+            <option value="rechazado">Rechazado</option>
+          </select>
+        </div>
+      </div>
+      <div class="row" style="margin-top:16px"><button class="btn" id="agregar-presupuesto">Agregar presupuesto</button></div>
+    </div>
+    <div class="card">
+      <h2>Presupuestos</h2>
+      <div id="tabla-presupuestos"></div>
+    </div>
+  </section>
+
+  <footer>Proyecto personal de demostración: mismo modelo de datos que la versión PHP + MySQL (clientes, presupuestos y estados).</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const KEY = 'mini-crm-demo-v1';
+  const $ = (s)=>document.querySelector(s);
+  const money = (n)=> new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0}).format(n||0);
+
+  const seed = {
+    clientes: [
+      {id:'c1', nombre:'Estudio Contable Sur', contacto:'Laura · 351 555 8899', mail:'laura@estudio.com'},
+      {id:'c2', nombre:'Panadería La Esquina', contacto:'Martín · 351 444 1200', mail:'martin@laesquina.com'},
+      {id:'c3', nombre:'Clínica San Rafael', contacto:'Sofía · 351 422 7788', mail:'sistemas@sanrafael.com'}
+    ],
+    presupuestos: [
+      {id:'p1', clienteId:'c1', concepto:'Sitio web institucional', monto:450000, estado:'aprobado', fecha:'2026-11-24'},
+      {id:'p2', clienteId:'c2', concepto:'Panel de ventas y stock', monto:320000, estado:'enviado', fecha:'2026-12-02'},
+      {id:'p3', clienteId:'c3', concepto:'Integración con API de turnos', monto:280000, estado:'borrador', fecha:'2026-12-09'}
+    ]
+  };
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return JSON.parse(JSON.stringify(seed));
+      const db = JSON.parse(raw);
+      if (!db.clientes || !db.presupuestos) return JSON.parse(JSON.stringify(seed));
+      return db;
+    } catch(e){ return JSON.parse(JSON.stringify(seed)); }
+  }
+  const save = (db)=>localStorage.setItem(KEY, JSON.stringify(db));
+  let db = load();
+  const uid = (p)=> p + Math.random().toString(36).slice(2,8);
+
+  function toast(msg){
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2000);
+  }
+  const nombreCliente = (id)=> (db.clientes.find(c=>c.id===id)||{}).nombre || 'Sin cliente';
+
+  function renderPanel(){
+    const total = db.presupuestos.reduce((a,p)=>a+(p.estado==='aprobado'?p.monto:0),0);
+    const pend = db.presupuestos.reduce((a,p)=>a+(p.estado==='enviado'?p.monto:0),0);
+    $('#metricas').innerHTML = `
+      <div class="metric"><b>${db.clientes.length}</b><span>Clientes</span></div>
+      <div class="metric"><b>${db.presupuestos.length}</b><span>Presupuestos</span></div>
+      <div class="metric"><b>${money(total)}</b><span>Aprobado</span></div>
+      <div class="metric"><b>${money(pend)}</b><span>Enviado, sin respuesta</span></div>`;
+
+    const estados = ['borrador','enviado','aprobado','rechazado'];
+    const max = Math.max(1, ...estados.map(e=>db.presupuestos.filter(p=>p.estado===e).length));
+    $('#barras').innerHTML = estados.map(e=>{
+      const n = db.presupuestos.filter(p=>p.estado===e).length;
+      return `<div class="bar"><div class="lbl"><span style="text-transform:capitalize">${e}</span><span class="muted">${n}</span></div>
+        <div class="track"><div class="fill" style="width:${Math.round(n/max*100)}%"></div></div></div>`;
+    }).join('');
+
+    const ultimos = [...db.presupuestos].sort((a,b)=> a.fecha < b.fecha ? 1 : -1).slice(0,4);
+    $('#ultimos').innerHTML = ultimos.length ? `<table><thead><tr><th>Fecha</th><th>Cliente</th><th>Concepto</th><th>Monto</th><th>Estado</th></tr></thead><tbody>
+      ${ultimos.map(p=>`<tr><td class="muted">${p.fecha.split('-').reverse().join('/')}</td><td>${nombreCliente(p.clienteId)}</td><td>${p.concepto}</td><td>${money(p.monto)}</td><td><span class="pill ${p.estado}">${p.estado}</span></td></tr>`).join('')}
+    </tbody></table>` : '<p class="muted">Sin presupuestos todavía.</p>';
+  }
+
+  function renderClientes(){
+    if (!db.clientes.length){ $('#tabla-clientes').innerHTML = '<p class="muted">Sin clientes todavía.</p>'; }
+    else {
+      $('#tabla-clientes').innerHTML = `<table><thead><tr><th>Cliente</th><th>Contacto</th><th>Email</th><th>Presupuestos</th><th></th></tr></thead><tbody>
+        ${db.clientes.map(c=>{
+          const n = db.presupuestos.filter(p=>p.clienteId===c.id).length;
+          return `<tr><td><strong>${c.nombre}</strong></td><td>${c.contacto||''}</td><td class="muted">${c.mail||''}</td><td>${n}</td>
+            <td><button class="btn ghost" data-borrar-cliente="${c.id}" style="padding:6px 10px;font-size:13px">Eliminar</button></td></tr>`;
+        }).join('')}
+      </tbody></table>`;
+      $('#tabla-clientes').querySelectorAll('[data-borrar-cliente]').forEach(b=>{
+        b.onclick = ()=>{
+          const id = b.dataset.borrarCliente;
+          if (db.presupuestos.some(p=>p.clienteId===id)){ toast('Ese cliente tiene presupuestos asociados'); return; }
+          db.clientes = db.clientes.filter(c=>c.id!==id); save(db); renderAll(); toast('Cliente eliminado');
+        };
+      });
+    }
+    const sel = $('#p-cliente');
+    sel.innerHTML = db.clientes.map(c=>`<option value="${c.id}">${c.nombre}</option>`).join('') || '<option value="">Sin clientes</option>';
+  }
+
+  function renderPresupuestos(){
+    if (!db.presupuestos.length){ $('#tabla-presupuestos').innerHTML = '<p class="muted">Sin presupuestos todavía.</p>'; return; }
+    $('#tabla-presupuestos').innerHTML = `<table><thead><tr><th>Fecha</th><th>Cliente</th><th>Concepto</th><th>Monto</th><th>Estado</th><th></th></tr></thead><tbody>
+      ${[...db.presupuestos].sort((a,b)=> a.fecha < b.fecha ? 1 : -1).map(p=>`
+        <tr><td class="muted">${p.fecha.split('-').reverse().join('/')}</td><td>${nombreCliente(p.clienteId)}</td><td>${p.concepto}</td><td>${money(p.monto)}</td>
+        <td>
+          <select data-estado="${p.id}" style="padding:5px 8px;font-size:13px">
+            ${['borrador','enviado','aprobado','rechazado'].map(e=>`<option value="${e}" ${p.estado===e?'selected':''}>${e}</option>`).join('')}
+          </select>
+        </td>
+        <td><button class="btn ghost" data-borrar-presupuesto="${p.id}" style="padding:6px 10px;font-size:13px">Eliminar</button></td></tr>`).join('')}
+    </tbody></table>`;
+    $('#tabla-presupuestos').querySelectorAll('[data-estado]').forEach(sel=>{
+      sel.onchange = ()=>{
+        const p = db.presupuestos.find(x=>x.id===sel.dataset.estado);
+        if (p){ p.estado = sel.value; save(db); renderPanel(); renderPresupuestos(); toast('Estado actualizado'); }
+      };
+    });
+    $('#tabla-presupuestos').querySelectorAll('[data-borrar-presupuesto]').forEach(b=>{
+      b.onclick = ()=>{
+        db.presupuestos = db.presupuestos.filter(p=>p.id!==b.dataset.borrarPresupuesto);
+        save(db); renderAll(); toast('Presupuesto eliminado');
+      };
+    });
+  }
+
+  function renderAll(){ renderPanel(); renderClientes(); renderPresupuestos(); }
+
+  $('#agregar-cliente').onclick = ()=>{
+    const nombre = $('#c-nombre').value.trim();
+    if (!nombre){ toast('Falta el nombre'); return; }
+    db.clientes.push({id:uid('c'), nombre, contacto:$('#c-contacto').value.trim(), mail:$('#c-mail').value.trim()});
+    save(db);
+    $('#c-nombre').value=''; $('#c-contacto').value=''; $('#c-mail').value='';
+    renderAll(); toast('Cliente agregado');
+  };
+
+  $('#agregar-presupuesto').onclick = ()=>{
+    const clienteId = $('#p-cliente').value;
+    const concepto = $('#p-concepto').value.trim();
+    const monto = Number($('#p-monto').value || 0);
+    if (!clienteId){ toast('Primero agregá un cliente'); return; }
+    if (!concepto || !monto){ toast('Faltan concepto o monto'); return; }
+    const hoy = new Date().toISOString().slice(0,10);
+    db.presupuestos.push({id:uid('p'), clienteId, concepto, monto, estado:$('#p-estado').value, fecha:hoy});
+    save(db);
+    $('#p-concepto').value=''; $('#p-monto').value=''; $('#p-estado').value='borrador';
+    renderAll(); toast('Presupuesto agregado');
+  };
+
+  document.querySelectorAll('nav.tabs button').forEach(btn=>{
+    btn.onclick = ()=>{
+      document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected', String(b===btn)));
+      ['panel','clientes','presupuestos'].forEach(t=>$('#tab-'+t).classList.toggle('hide', t!==btn.dataset.tab));
+    };
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
