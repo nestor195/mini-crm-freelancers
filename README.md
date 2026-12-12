@@ -8,6 +8,10 @@ y sus **estados**, con **login** y un **panel** con métricas.
 > producción, no contiene código de terceros ni datos reales: todos los clientes,
 > mails y montos de ejemplo son ficticios.
 
+**Demo online:** [mini-crm.great-site.net](https://mini-crm.great-site.net) —
+PHP + MySQL corriendo en un hosting gratuito. Entrá con `demo@demo.local` /
+`demo1234`. Los datos que cargues quedan guardados, así que no uses datos reales.
+
 ## Capturas
 
 | Panel | Presupuestos |
